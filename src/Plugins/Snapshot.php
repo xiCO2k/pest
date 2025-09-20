@@ -6,7 +6,6 @@ namespace Pest\Plugins;
 
 use Pest\Contracts\Plugins\HandlesArguments;
 use Pest\Exceptions\InvalidOption;
-use Pest\TestSuite;
 
 /**
  * @internal
@@ -14,6 +13,11 @@ use Pest\TestSuite;
 final class Snapshot implements HandlesArguments
 {
     use Concerns\HandleArguments;
+
+    /**
+     * Whether snapshots should be updated.
+     */
+    public static bool $update = false;
 
     /**
      * {@inheritDoc}
@@ -28,7 +32,7 @@ final class Snapshot implements HandlesArguments
             throw new InvalidOption('The [--update-snapshots] option is not supported when running in parallel.');
         }
 
-        TestSuite::getInstance()->snapshots->flush();
+        self::$update = true;
 
         return $this->popArgument('--update-snapshots', $arguments);
     }

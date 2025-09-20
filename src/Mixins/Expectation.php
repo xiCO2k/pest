@@ -850,7 +850,7 @@ final class Expectation
             default => InvalidExpectationValue::expected('array|object|string'),
         };
 
-        if ($snapshots->has()) {
+        if ($snapshots->has() && ! $snapshots->shouldUpdate()) {
             [$filename, $content] = $snapshots->get();
 
             Assert::assertSame(

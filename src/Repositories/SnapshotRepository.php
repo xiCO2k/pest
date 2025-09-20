@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pest\Repositories;
 
 use Pest\Exceptions\ShouldNotHappen;
+use Pest\Plugins\Snapshot;
 use Pest\TestSuite;
 
 /**
@@ -30,6 +31,14 @@ final class SnapshotRepository
     public function has(): bool
     {
         return file_exists($this->getSnapshotFilename());
+    }
+
+    /**
+     * Checks if snapshots should be updated.
+     */
+    public function shouldUpdate(): bool
+    {
+        return Snapshot::$update;
     }
 
     /**

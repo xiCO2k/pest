@@ -45,6 +45,7 @@ declare(strict_types=1);
 namespace PHPUnit\TextUI;
 
 use Pest\Plugins\Only;
+use Pest\Plugins\Retry;
 use Pest\Runner\Filter\EnsureTestCaseIsInitiatedFilter;
 use PHPUnit\Event;
 use PHPUnit\Framework\TestSuite;
@@ -79,7 +80,8 @@ final readonly class TestSuiteFilterProcessor
             ! $configuration->hasExcludeFilter() &&
             ! $configuration->hasTestsCovering() &&
             ! $configuration->hasTestsUsing() &&
-            ! Only::isEnabled()) {
+            ! Only::isEnabled() &&
+            ! Retry::isEnabled()) {
             $suite->injectFilter($factory);
 
             return;
@@ -93,6 +95,8 @@ final readonly class TestSuiteFilterProcessor
 
         if (Only::isEnabled()) {
             $factory->addIncludeGroupFilter([Only::group()]);
+        } elseif (Retry::isEnabled()) {
+            $factory->addIncludeGroupFilter([Retry::group()]);
         } elseif ($configuration->hasGroups()) {
             $factory->addIncludeGroupFilter(
                 $configuration->groups(),

@@ -5,11 +5,13 @@ declare(strict_types=1);
 
 use Pest\Kernel;
 use Pest\Panic;
+use Pest\Plugins\Retry;
 use Pest\TestCaseFilters\GitDirtyTestCaseFilter;
 use Pest\TestCaseMethodFilters\AssigneeTestCaseFilter;
 use Pest\TestCaseMethodFilters\IssueTestCaseFilter;
 use Pest\TestCaseMethodFilters\NotesTestCaseFilter;
 use Pest\TestCaseMethodFilters\PrTestCaseFilter;
+use Pest\TestCaseMethodFilters\RetryTestCaseMethodFilter;
 use Pest\TestCaseMethodFilters\TodoTestCaseFilter;
 use Pest\TestSuite;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -24,6 +26,7 @@ use Symfony\Component\Console\Output\ConsoleOutput;
     $dirty = false;
     $todo = false;
     $notes = false;
+    $retry = false;
 
     foreach ($arguments as $key => $value) {
 
@@ -60,6 +63,10 @@ use Symfony\Component\Console\Output\ConsoleOutput;
         if ($value === '--notes') {
             $notes = true;
             unset($arguments[$key]);
+        }
+
+        if ($value === '--retry') {
+            $retry = true;
         }
 
         if (str_contains($value, '--assignee=')) {
@@ -172,6 +179,12 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 
     if ($pr = $input->getParameterOption('--pull-request')) {
         $testSuite->tests->addTestCaseMethodFilter(new PrTestCaseFilter((int) $pr));
+    }
+
+    if ($retry) {
+        $failedTests = Retry::loadFailedTestsFromCache($rootPath);
+        Retry::createLockFile($failedTests);
+        $testSuite->tests->addTestCaseMethodFilter(new RetryTestCaseMethodFilter);
     }
 
     $isDecorated = $input->getParameterOption('--colors', 'always') !== 'never';
